@@ -74,7 +74,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_name"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                app:boxStrokeColor="@color/purple_500"
+                app:hintTextColor="@color/purple_500">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombreMascota"
@@ -94,7 +96,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:hint="@string/hint_race">
+                android:hint="@string/hint_race"
+                app:boxStrokeColor="@color/purple_500"
+                app:hintTextColor="@color/purple_500">
 
                 <AutoCompleteTextView
                     android:id="@+id/etRace"
@@ -126,7 +130,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:hint="@string/hint_owner_name">
+                android:hint="@string/hint_owner_name"
+                app:boxStrokeColor="@color/purple_500"
+                app:hintTextColor="@color/purple_500">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombrePropietario"
@@ -146,12 +152,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:hint="@string/hint_phone">
+                android:hint="@string/hint_phone"
+                app:boxStrokeColor="@color/purple_500"
+                app:hintTextColor="@color/purple_500">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:digits="0123456789"
                     android:fontFamily="@font/fredoka_regular"
                     android:inputType="number"
                     android:maxLength="10"
