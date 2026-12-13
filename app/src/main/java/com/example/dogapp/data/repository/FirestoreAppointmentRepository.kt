@@ -89,31 +89,10 @@ class FirestoreAppointmentRepository @Inject constructor(
         appointmentsCollection.document(id).delete().await()
     }
 
-    override suspend fun getBreeds(): List<String> {
-        val response = dogApiService.getAllBreeds()
-        return response.message.flatMap { (breed, subBreeds) ->
-            if (subBreeds.isEmpty()) {
-                listOf(breed)
-            } else {
-                listOf(breed) + subBreeds.map { sub -> "$breed $sub" }
-            }
-        }.sorted()
-    }
+    override suspend fun getBreeds(): List<String> = fetchBreeds(dogApiService)
 
-    override suspend fun getBreedImageUrl(breed: String): String {
-        val parts = breed.trim().lowercase().split("\\s+".toRegex()).filter { it.isNotBlank() }
-        return try {
-            when {
-                parts.size >= 2 -> dogApiService.getRandomImageBySubBreed(parts[0], parts[1]).message
-                parts.size == 1 -> dogApiService.getRandomImageByBreed(parts[0]).message
-                else -> dogApiService.getRandomDogImage().message
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            dogApiService.getRandomDogImage().message
-        }
-    }
+    override suspend fun getBreedImageUrl(breed: String): String =
+        fetchBreedImageUrl(dogApiService, breed)
 
     private fun DocumentSnapshot.toAppointment(): Appointment? {
         if (!exists()) return null
@@ -154,5 +133,34 @@ class FirestoreAppointmentRepository @Inject constructor(
         private const val FIELD_SYMPTOM = "symptom"
         private const val FIELD_IMAGE_URL = "imageUrl"
         private const val FIELD_CREATED_AT = "createdAt"
+
+        internal suspend fun fetchBreeds(dogApiService: DogApiService): List<String> {
+            val response = dogApiService.getAllBreeds()
+            return response.message.flatMap { (breed, subBreeds) ->
+                if (subBreeds.isEmpty()) {
+                    listOf(breed)
+                } else {
+                    listOf(breed) + subBreeds.map { sub -> "$breed $sub" }
+                }
+            }.sorted()
+        }
+
+        internal suspend fun fetchBreedImageUrl(
+            dogApiService: DogApiService,
+            breed: String
+        ): String {
+            val parts = breed.trim().lowercase().split("\\s+".toRegex()).filter { it.isNotBlank() }
+            return try {
+                when {
+                    parts.size >= 2 -> dogApiService.getRandomImageBySubBreed(parts[0], parts[1]).message
+                    parts.size == 1 -> dogApiService.getRandomImageByBreed(parts[0]).message
+                    else -> dogApiService.getRandomDogImage().message
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                dogApiService.getRandomDogImage().message
+            }
+        }
     }
 }
