@@ -34,6 +34,7 @@ class NewAppointmentFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.etRace.threshold = 2
         setupValidations()
         setupListeners()
         observeViewModel()
@@ -53,10 +54,11 @@ class NewAppointmentFragment : Fragment() {
         val ownerName = binding.etNombrePropietario.text?.toString().orEmpty().trim()
         val phone = binding.etPhone.text?.toString().orEmpty().trim()
 
-        return petName.isNotEmpty() &&
+        return petName.length in 1..15 &&
             breed.isNotEmpty() &&
-            ownerName.isNotEmpty() &&
-            phone.isNotEmpty()
+            ownerName.length in 1..30 &&
+            phone.length in 1..10 &&
+            phone.all { it.isDigit() }
     }
 
     private fun updateSaveButtonState() {

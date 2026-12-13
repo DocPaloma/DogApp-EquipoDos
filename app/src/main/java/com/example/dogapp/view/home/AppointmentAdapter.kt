@@ -36,7 +36,7 @@ class AppointmentAdapter(
             binding.tvMotivoCita.text = appointment.symptom
             binding.tvNumeroCita.text = "#${appointment.turnNumber}"
 
-            binding.ivFotoMascota.load(appointment.imageUrl) {
+            binding.ivFotoMascota.load(appointment.imageUrl.ifBlank { null }) {
                 crossfade(true)
                 placeholder(R.drawable.ic_dog_head)
                 error(R.drawable.ic_dog_head)
