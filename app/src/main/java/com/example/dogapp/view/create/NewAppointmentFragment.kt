@@ -12,7 +12,9 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.dogapp.databinding.FragmentAddCitaBinding
 import com.example.dogapp.viewmodel.NewAppointmentViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class NewAppointmentFragment : Fragment() {
 
     private var _binding: FragmentAddCitaBinding? = null
@@ -114,6 +116,7 @@ class NewAppointmentFragment : Fragment() {
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             if (!error.isNullOrBlank()) {
                 Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                viewModel.onErrorHandled()
             }
         }
     }

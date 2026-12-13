@@ -1,23 +1,19 @@
 package com.example.dogapp.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.dogapp.data.local.AppDatabase
-import com.example.dogapp.data.local.AppointmentEntity
-import com.example.dogapp.data.remote.RetrofitClient
-import com.example.dogapp.data.repository.AppointmentRepository
+import com.example.dogapp.data.model.Appointment
+import com.example.dogapp.data.repository.AppointmentFirestoreRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class NewAppointmentViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository: AppointmentRepository by lazy {
-        val dao = AppDatabase.getInstance(application).appointmentDao()
-        AppointmentRepository(dao, RetrofitClient.dogApiService)
-    }
+@HiltViewModel
+class NewAppointmentViewModel @Inject constructor(
+    private val repository: AppointmentFirestoreRepository
+) : ViewModel() {
 
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
@@ -56,7 +52,7 @@ class NewAppointmentViewModel(application: Application) : AndroidViewModel(appli
             return false
         }
 
-        if (cleanPhone.length < 7) {
+        if (cleanPhone.length !in 1..10 || !cleanPhone.all { it.isDigit() }) {
             _errorMessage.value = "Ingresa un teléfono válido"
             return false
         }
@@ -72,20 +68,18 @@ class NewAppointmentViewModel(application: Application) : AndroidViewModel(appli
         return true
     }
 
-    private fun loadBreeds() {
+    fun loadBreeds() {
         _isLoadingBreeds.value = true
         viewModelScope.launch {
             try {
                 _breeds.value = repository.getBreeds()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _errorMessage.value = "No se pudo cargar la lista de razas"
             } finally {
                 _isLoadingBreeds.value = false
             }
         }
     }
-
-
 
     fun saveAppointment(
         petName: String,
@@ -103,7 +97,7 @@ class NewAppointmentViewModel(application: Application) : AndroidViewModel(appli
         viewModelScope.launch {
             try {
                 val imageUrl = repository.getBreedImageUrl(breed)
-                val entity = AppointmentEntity(
+                val appointment = Appointment(
                     petName = petName.trim(),
                     breed = breed.trim(),
                     ownerName = ownerName.trim(),
@@ -111,7 +105,7 @@ class NewAppointmentViewModel(application: Application) : AndroidViewModel(appli
                     symptom = symptom.trim(),
                     imageUrl = imageUrl
                 )
-                repository.insertAppointment(entity)
+                repository.insertAppointment(appointment)
                 _appointmentSaved.value = true
             } catch (e: Exception) {
                 _errorMessage.value = e.localizedMessage ?: "Error al guardar la cita"
@@ -123,5 +117,9 @@ class NewAppointmentViewModel(application: Application) : AndroidViewModel(appli
 
     fun onNavigationHandled() {
         _appointmentSaved.value = false
+    }
+
+    fun onErrorHandled() {
+        _errorMessage.value = null
     }
 }
