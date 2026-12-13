@@ -13,10 +13,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.dogapp.R
-import com.example.dogapp.data.local.AppointmentEntity
+import com.example.dogapp.data.model.Appointment
 import com.example.dogapp.databinding.FragmentEditAppointmentBinding
 import com.example.dogapp.viewmodel.EditAppointmentViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class EditAppointmentFragment : Fragment() {
 
     private var _binding: FragmentEditAppointmentBinding? = null
@@ -24,7 +26,7 @@ class EditAppointmentFragment : Fragment() {
 
     private val viewModel: EditAppointmentViewModel by viewModels()
 
-    private var currentAppointment: AppointmentEntity? = null
+    private var currentAppointment: Appointment? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -66,7 +68,7 @@ class EditAppointmentFragment : Fragment() {
         val nameValid = nameText.length in 1..15
         val breedValid = breedText.isNotEmpty()
         val ownerValid = ownerText.length in 1..30
-        val phoneValid = phoneText.length in 1..10
+        val phoneValid = phoneText.length in 1..10 && phoneText.all { it.isDigit() }
 
         return nameValid && breedValid && ownerValid && phoneValid
     }
@@ -111,6 +113,7 @@ class EditAppointmentFragment : Fragment() {
 
         viewModel.appointmentUpdated.observe(viewLifecycleOwner) { updated ->
             if (updated) {
+                viewModel.onUpdateHandled()
                 findNavController().navigate(R.id.action_editAppointmentFragment_to_homeFragment)
             }
         }
@@ -125,20 +128,18 @@ class EditAppointmentFragment : Fragment() {
 
     private fun loadInitialAppointment() {
         val appointmentArg = extractAppointmentFromArgs()
-        val appointmentId = arguments?.getInt("appointmentId", -1) ?: -1
+        val appointmentId = arguments?.getString("appointmentId").orEmpty()
+            .ifBlank { appointmentArg?.id.orEmpty() }
 
-        when {
-            appointmentArg != null -> {
-                populateFields(appointmentArg)
-                viewModel.loadAppointment(appointmentArg.id)
-            }
-            appointmentId > 0 -> {
-                viewModel.loadAppointment(appointmentId)
-            }
+        if (appointmentArg != null) {
+            populateFields(appointmentArg)
+        }
+        if (appointmentId.isNotBlank()) {
+            viewModel.loadAppointment(appointmentId)
         }
     }
 
-    private fun populateFields(cita: AppointmentEntity) {
+    private fun populateFields(cita: Appointment) {
         currentAppointment = cita
         binding.etPetNameEdit.setText(cita.petName)
         binding.actvBreedEdit.setText(cita.breed, false)
@@ -148,12 +149,12 @@ class EditAppointmentFragment : Fragment() {
     }
 
     @Suppress("DEPRECATION")
-    private fun extractAppointmentFromArgs(): AppointmentEntity? {
+    private fun extractAppointmentFromArgs(): Appointment? {
         val args = arguments ?: return null
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            args.getSerializable("appointment", AppointmentEntity::class.java)
+            args.getSerializable("appointmentFirestore", Appointment::class.java)
         } else {
-            args.getSerializable("appointment") as? AppointmentEntity
+            args.getSerializable("appointmentFirestore") as? Appointment
         }
     }
 

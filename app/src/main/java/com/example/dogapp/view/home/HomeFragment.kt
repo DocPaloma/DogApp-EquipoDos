@@ -84,7 +84,6 @@ class HomeFragment : Fragment() {
         val bundle = Bundle().apply {
             putString("appointmentId", appointment.id)
             putSerializable("appointmentFirestore", appointment)
-            putSerializable("appointment", appointment.toLegacyEntity())
         }
         findNavController().navigate(R.id.action_homeFragment_to_detailAppointmentFragment, bundle)
     }
