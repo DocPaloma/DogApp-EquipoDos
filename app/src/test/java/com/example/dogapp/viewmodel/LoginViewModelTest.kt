@@ -1,7 +1,7 @@
 package com.example.dogapp.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.example.dogapp.data.repository.AuthRepository
+import com.example.dogapp.repository.AuthRepository
 import com.example.dogapp.util.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

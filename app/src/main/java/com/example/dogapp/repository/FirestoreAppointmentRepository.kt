@@ -1,6 +1,6 @@
-package com.example.dogapp.data.repository
+package com.example.dogapp.repository
 
-import com.example.dogapp.data.model.Appointment
+import com.example.dogapp.model.Appointment
 import com.example.dogapp.data.remote.DogApiService
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore

@@ -1,8 +1,9 @@
-package com.example.dogapp.data.repository
+package com.example.dogapp.repository
 
 import com.example.dogapp.data.remote.DogApiService
 import com.example.dogapp.data.remote.model.BreedsResponse
 import com.example.dogapp.data.remote.model.DogImageResponse
+import com.example.dogapp.repository.FirestoreAppointmentRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
