@@ -43,7 +43,19 @@ class DetailAppointmentViewModel @Inject constructor(
     }
 
     fun deleteAppointment(appointmentId: String) {
-        // Implementación en #55
+        if (_isLoading.value == true || appointmentId.isBlank()) return
+
+        _isLoading.value = true
+        viewModelScope.launch {
+            try {
+                repository.deleteAppointmentById(appointmentId)
+                _appointmentDeleted.value = true
+            } catch (_: Exception) {
+                _errorMessage.value = "No se pudo eliminar la cita"
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 
     fun onDeletionHandled() {
