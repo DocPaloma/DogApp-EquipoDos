@@ -3,6 +3,7 @@ package com.example.dogapp.view.login
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -19,12 +20,24 @@ class LoginFragment : Fragment(R.layout.fragment_login) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupBackNavigation()
         setupBiometricPrompt()
 
         val lottieFingerprint = view.findViewById<LottieAnimationView>(R.id.lottieFingerprint)
         lottieFingerprint.setOnClickListener {
             startBiometricAuthentication()
         }
+    }
+
+    private fun setupBackNavigation() {
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    requireActivity().finish()
+                }
+            }
+        )
     }
 
     private fun setupBiometricPrompt() {

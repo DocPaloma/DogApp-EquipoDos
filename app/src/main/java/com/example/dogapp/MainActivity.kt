@@ -7,6 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.navigation.fragment.NavHostFragment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -19,6 +20,17 @@ class MainActivity : AppCompatActivity() {
 
         window.statusBarColor = ContextCompat.getColor(this, R.color.dog_dark_gray)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        navHostFragment.navController.addOnDestinationChangedListener { _, destination, _ ->
+            val statusBarColorRes = if (destination.id == R.id.splashFragment) {
+                R.color.dog_splash_dark_blue
+            } else {
+                R.color.dog_dark_gray
+            }
+            window.statusBarColor = ContextCompat.getColor(this, statusBarColorRes)
+        }
 
         val navHost = findViewById<android.view.View>(R.id.nav_host_fragment)
         ViewCompat.setOnApplyWindowInsetsListener(navHost) { view, windowInsets ->
