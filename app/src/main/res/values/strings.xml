@@ -1,7 +1,11 @@
 <resources>
-    <string name="app_name">DogApp</string>
+    <string name="app_name">dogApp</string>
     <string name="cd_dog_login">Imagen de perro en login</string>
     <string name="app_title_login">DogApp</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Login</string>
+    <string name="btn_register">Regístrate</string>
     <string name="header_title">Administrador\nde citas</string>
     <string name="new_cita_title">Nueva Cita</string>
     <string name="hint_name">Nombre de la mascota</string>
