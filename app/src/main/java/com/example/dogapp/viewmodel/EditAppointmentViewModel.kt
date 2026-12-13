@@ -66,7 +66,47 @@ class EditAppointmentViewModel @Inject constructor(
         ownerName: String,
         phone: String
     ) {
-        // Implementación en #58
+        if (_isLoading.value == true) return
+        val cleanPetName = petName.trim()
+        val cleanBreed = breed.trim()
+        val cleanOwnerName = ownerName.trim()
+        val cleanPhone = phone.trim()
+
+        if (cleanPetName.isEmpty() || cleanBreed.isEmpty() || cleanOwnerName.isEmpty() || cleanPhone.isEmpty()) {
+            _errorMessage.value = "Completa todos los campos obligatorios"
+            return
+        }
+        if (cleanPhone.length !in 1..10 || !cleanPhone.all { it.isDigit() }) {
+            _errorMessage.value = "Ingresa un teléfono válido"
+            return
+        }
+
+        _isLoading.value = true
+        _errorMessage.value = null
+
+        viewModelScope.launch {
+            try {
+                val imageUrl = if (cleanBreed.equals(original.breed, ignoreCase = true)) {
+                    original.imageUrl
+                } else {
+                    repository.getBreedImageUrl(cleanBreed)
+                }
+                repository.updateAppointment(
+                    original.copy(
+                        petName = cleanPetName,
+                        breed = cleanBreed,
+                        ownerName = cleanOwnerName,
+                        phone = cleanPhone,
+                        imageUrl = imageUrl
+                    )
+                )
+                _appointmentUpdated.value = true
+            } catch (_: Exception) {
+                _errorMessage.value = "No se pudo actualizar la cita"
+            } finally {
+                _isLoading.value = false
+            }
+        }
     }
 
     fun onUpdateHandled() {

@@ -80,7 +80,6 @@ class DetailAppointmentFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("appointmentId", current.id)
                 putSerializable("appointmentFirestore", current)
-                putSerializable("appointment", current.toLegacyEntity())
             }
             findNavController().navigate(
                 R.id.action_detailAppointmentFragment_to_editAppointmentFragment,
