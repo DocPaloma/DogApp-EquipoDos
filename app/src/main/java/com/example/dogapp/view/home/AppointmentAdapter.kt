@@ -7,12 +7,12 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.dogapp.R
-import com.example.dogapp.data.local.AppointmentEntity
+import com.example.dogapp.data.model.Appointment
 import com.example.dogapp.databinding.ItemCitaBinding
 
 class AppointmentAdapter(
-    private val onItemClick: (AppointmentEntity) -> Unit = {}
-) : ListAdapter<AppointmentEntity, AppointmentAdapter.AppointmentViewHolder>(DiffCallback) {
+    private val onItemClick: (Appointment) -> Unit = {}
+) : ListAdapter<Appointment, AppointmentAdapter.AppointmentViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppointmentViewHolder {
         val binding = ItemCitaBinding.inflate(
@@ -31,10 +31,10 @@ class AppointmentAdapter(
         private val binding: ItemCitaBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(appointment: AppointmentEntity) {
+        fun bind(appointment: Appointment) {
             binding.tvNombreMascota.text = appointment.petName
             binding.tvMotivoCita.text = appointment.symptom
-            binding.tvNumeroCita.text = "#${appointment.id}"
+            binding.tvNumeroCita.text = "#${appointment.turnNumber}"
 
             binding.ivFotoMascota.load(appointment.imageUrl) {
                 crossfade(true)
@@ -48,15 +48,15 @@ class AppointmentAdapter(
         }
     }
 
-    private object DiffCallback : DiffUtil.ItemCallback<AppointmentEntity>() {
+    private object DiffCallback : DiffUtil.ItemCallback<Appointment>() {
         override fun areItemsTheSame(
-            oldItem: AppointmentEntity,
-            newItem: AppointmentEntity
+            oldItem: Appointment,
+            newItem: Appointment
         ): Boolean = oldItem.id == newItem.id
 
         override fun areContentsTheSame(
-            oldItem: AppointmentEntity,
-            newItem: AppointmentEntity
+            oldItem: Appointment,
+            newItem: Appointment
         ): Boolean = oldItem == newItem
     }
 }

@@ -4,15 +4,19 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.dogapp.R
-import com.example.dogapp.data.local.AppointmentEntity
+import com.example.dogapp.data.model.Appointment
 import com.example.dogapp.databinding.FragmentHomeCitasBinding
 import com.example.dogapp.viewmodel.HomeViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeCitasBinding? = null
@@ -63,11 +67,24 @@ class HomeFragment : Fragment() {
         viewModel.appointments.observe(viewLifecycleOwner) { appointments ->
             appointmentAdapter.submitList(appointments)
         }
+
+        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            binding.progressBarHome.isVisible = loading
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            if (!error.isNullOrBlank()) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
+                viewModel.onErrorHandled()
+            }
+        }
     }
 
-    private fun navigateToDetail(appointment: AppointmentEntity) {
+    private fun navigateToDetail(appointment: Appointment) {
         val bundle = Bundle().apply {
-            putSerializable("appointment", appointment)
+            putString("appointmentId", appointment.id)
+            putSerializable("appointmentFirestore", appointment)
+            putSerializable("appointment", appointment.toLegacyEntity())
         }
         findNavController().navigate(R.id.action_homeFragment_to_detailAppointmentFragment, bundle)
     }
