@@ -1,8 +1,8 @@
 package com.example.dogapp.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.example.dogapp.data.model.Appointment
-import com.example.dogapp.data.repository.AppointmentRepository
+import com.example.dogapp.model.Appointment
+import com.example.dogapp.repository.AppointmentRepository
 import com.example.dogapp.util.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

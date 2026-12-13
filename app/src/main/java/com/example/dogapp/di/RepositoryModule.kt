@@ -1,9 +1,9 @@
 package com.example.dogapp.di
 
-import com.example.dogapp.data.repository.AppointmentRepository
-import com.example.dogapp.data.repository.AuthRepository
-import com.example.dogapp.data.repository.FirebaseAuthRepository
-import com.example.dogapp.data.repository.FirestoreAppointmentRepository
+import com.example.dogapp.repository.AppointmentRepository
+import com.example.dogapp.repository.AuthRepository
+import com.example.dogapp.repository.FirebaseAuthRepository
+import com.example.dogapp.repository.FirestoreAppointmentRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

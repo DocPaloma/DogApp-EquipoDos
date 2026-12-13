@@ -1,4 +1,4 @@
-package com.example.dogapp.data.model
+package com.example.dogapp.model
 
 import java.io.Serializable
 

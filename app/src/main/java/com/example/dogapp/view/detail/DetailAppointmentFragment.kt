@@ -12,7 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import coil.load
 import com.example.dogapp.R
-import com.example.dogapp.data.model.Appointment
+import com.example.dogapp.model.Appointment
 import com.example.dogapp.databinding.FragmentDetailAppointmentBinding
 import com.example.dogapp.viewmodel.DetailAppointmentViewModel
 import dagger.hilt.android.AndroidEntryPoint

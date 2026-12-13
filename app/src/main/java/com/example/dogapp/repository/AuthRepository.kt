@@ -1,4 +1,4 @@
-package com.example.dogapp.data.repository
+package com.example.dogapp.repository
 
 interface AuthRepository {
     suspend fun login(email: String, password: String): Result<Unit>

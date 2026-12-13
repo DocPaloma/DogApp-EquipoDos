@@ -1,4 +1,4 @@
-package com.example.dogapp.data.repository
+package com.example.dogapp.repository
 
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CancellationException

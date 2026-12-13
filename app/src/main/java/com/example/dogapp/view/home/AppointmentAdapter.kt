@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.example.dogapp.R
-import com.example.dogapp.data.model.Appointment
+import com.example.dogapp.model.Appointment
 import com.example.dogapp.databinding.ItemCitaBinding
 
 class AppointmentAdapter(
