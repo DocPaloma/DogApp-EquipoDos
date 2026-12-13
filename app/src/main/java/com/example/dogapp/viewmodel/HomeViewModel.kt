@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dogapp.data.model.Appointment
-import com.example.dogapp.data.repository.AppointmentFirestoreRepository
+import com.example.dogapp.data.repository.AppointmentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: AppointmentFirestoreRepository
+    private val repository: AppointmentRepository
 ) : ViewModel() {
 
     private val _appointments = MutableLiveData<List<Appointment>>(emptyList())

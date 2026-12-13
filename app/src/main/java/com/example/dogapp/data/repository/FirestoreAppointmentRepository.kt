@@ -18,7 +18,7 @@ import javax.inject.Singleton
 class FirestoreAppointmentRepository @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val dogApiService: DogApiService
-) : AppointmentFirestoreRepository {
+) : AppointmentRepository {
 
     private val appointmentsCollection = firestore.collection(COLLECTION_APPOINTMENTS)
     private val counterDocRef = firestore.collection(COLLECTION_COUNTERS).document(DOC_APPOINTMENTS_COUNTER)

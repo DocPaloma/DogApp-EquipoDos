@@ -1,6 +1,6 @@
 package com.example.dogapp.di
 
-import com.example.dogapp.data.repository.AppointmentFirestoreRepository
+import com.example.dogapp.data.repository.AppointmentRepository
 import com.example.dogapp.data.repository.AuthRepository
 import com.example.dogapp.data.repository.FirebaseAuthRepository
 import com.example.dogapp.data.repository.FirestoreAppointmentRepository
@@ -22,7 +22,7 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindAppointmentFirestoreRepository(
+    abstract fun bindAppointmentRepository(
         impl: FirestoreAppointmentRepository
-    ): AppointmentFirestoreRepository
+    ): AppointmentRepository
 }
