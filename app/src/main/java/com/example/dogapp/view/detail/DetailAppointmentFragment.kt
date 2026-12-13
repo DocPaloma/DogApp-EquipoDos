@@ -12,11 +12,12 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import coil.load
 import com.example.dogapp.R
-import com.example.dogapp.data.local.AppointmentEntity
+import com.example.dogapp.data.model.Appointment
 import com.example.dogapp.databinding.FragmentDetailAppointmentBinding
 import com.example.dogapp.viewmodel.DetailAppointmentViewModel
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class DetailAppointmentFragment : Fragment() {
 
     private var _binding: FragmentDetailAppointmentBinding? = null
@@ -24,10 +25,11 @@ class DetailAppointmentFragment : Fragment() {
 
     private val viewModel: DetailAppointmentViewModel by viewModels()
 
-    private var appointment: AppointmentEntity? = null
+    private var appointment: Appointment? = null
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
+        inflater: LayoutInflater,
+        container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentDetailAppointmentBinding.inflate(inflater, container, false)
@@ -40,18 +42,25 @@ class DetailAppointmentFragment : Fragment() {
         appointment = extractAppointmentFromArgs()
         appointment?.let { showAppointment(it) }
 
+        val appointmentId = arguments?.getString("appointmentId").orEmpty()
+            .ifBlank { appointment?.id.orEmpty() }
+        if (appointmentId.isNotBlank()) {
+            viewModel.loadAppointment(appointmentId)
+        }
+
         controladores()
         observadorViewModel()
     }
 
-    private fun showAppointment(cita: AppointmentEntity) {
+    private fun showAppointment(cita: Appointment) {
+        appointment = cita
         binding.tvTitleDetalle.text = cita.petName
-        binding.tvTurnNumber.text = "#${cita.id}"
+        binding.tvTurnNumber.text = "#${cita.turnNumber}"
         binding.tvPetBreed.text = cita.breed
         binding.tvSymptoms.text = cita.symptom
         binding.tvOwnerName.text = "Propietario: ${cita.ownerName}"
         binding.tvOwnerPhone.text = "Teléfono: ${cita.phone}"
-        binding.ivPetPhoto.load(cita.imageUrl) {
+        binding.ivPetPhoto.load(cita.imageUrl.ifBlank { null }) {
             placeholder(R.drawable.ic_dog_head)
             error(R.drawable.ic_dog_head)
         }
@@ -63,12 +72,15 @@ class DetailAppointmentFragment : Fragment() {
         }
 
         binding.fabDeleteAppointment.setOnClickListener {
-            appointment?.let { confirmDelete(it) }
+            appointment?.let { viewModel.deleteAppointment(it.id) }
         }
 
         binding.fabEditAppointment.setOnClickListener {
+            val current = appointment ?: return@setOnClickListener
             val bundle = Bundle().apply {
-                putSerializable("appointment", appointment)
+                putString("appointmentId", current.id)
+                putSerializable("appointmentFirestore", current)
+                putSerializable("appointment", current.toLegacyEntity())
             }
             findNavController().navigate(
                 R.id.action_detailAppointmentFragment_to_editAppointmentFragment,
@@ -77,16 +89,13 @@ class DetailAppointmentFragment : Fragment() {
         }
     }
 
-    private fun confirmDelete(cita: AppointmentEntity) {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Eliminar cita")
-            .setMessage("¿Seguro que deseas eliminar la cita de ${cita.petName}?")
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Eliminar") { _, _ -> viewModel.deleteAppointment(cita.id) }
-            .show()
-    }
-
     private fun observadorViewModel() {
+        viewModel.appointment.observe(viewLifecycleOwner) { cita ->
+            if (cita != null) {
+                showAppointment(cita)
+            }
+        }
+
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             binding.progressBarDetail.isVisible = loading
             binding.fabDeleteAppointment.isEnabled = !loading
@@ -95,6 +104,7 @@ class DetailAppointmentFragment : Fragment() {
 
         viewModel.appointmentDeleted.observe(viewLifecycleOwner) { deleted ->
             if (deleted) {
+                viewModel.onDeletionHandled()
                 findNavController().popBackStack()
             }
         }
@@ -108,12 +118,12 @@ class DetailAppointmentFragment : Fragment() {
     }
 
     @Suppress("DEPRECATION")
-    private fun extractAppointmentFromArgs(): AppointmentEntity? {
+    private fun extractAppointmentFromArgs(): Appointment? {
         val args = arguments ?: return null
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            args.getSerializable("appointment", AppointmentEntity::class.java)
+            args.getSerializable("appointmentFirestore", Appointment::class.java)
         } else {
-            args.getSerializable("appointment") as? AppointmentEntity
+            args.getSerializable("appointmentFirestore") as? Appointment
         }
     }
 
