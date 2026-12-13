@@ -1,50 +1,44 @@
-# Arquitectura Técnica — DogApp
+# Arquitectura Técnica — DogApp v2.0
 
-## 1. Patrón Arquitectónico (MVVM + Repository)
-La aplicación implementa el patrón **Model-View-ViewModel (MVVM)** con una capa **Repository** como punto único de acceso a los datos:
-- **View (`Fragment` / `MainActivity`):** Observa `LiveData` mediante `viewLifecycleOwner` y delega acciones de usuario al `ViewModel`. No realiza consultas directas a Room ni a Retrofit.
-- **ViewModel:** Orquesta la lógica de presentación y ejecuta operaciones asíncronas en `viewModelScope.launch`.
-- **Repository (`AppointmentRepository`):** Centraliza las fuentes de datos local (**Room**) y remota (**Retrofit**).
+## 1. Patrón Arquitectónico (MVVM + Repository + Dagger Hilt)
+La aplicación sigue una arquitectura **Model-View-ViewModel (MVVM)** con capa **Repository** e inyección de dependencias mediante **Dagger Hilt**:
 
-## 2. Persistencia Local (Room / SQLite)
-- **Base de datos:** `AppDatabase` (`dogapp_database`, versión `1`).
-- **Tabla `appointments` (`AppointmentEntity`):**
-  - `id`: `Int` (`@PrimaryKey(autoGenerate = true)`), representa el turno de atención (`#1`, `#2`, ...).
-  - `petName`: `String` (máximo 15 caracteres en UI).
-  - `breed`: `String`.
-  - `ownerName`: `String` (máximo 30 caracteres en UI).
-  - `phone`: `String` (de 7 a 10 dígitos en UI).
-  - `symptom`: `String`.
-  - `imageUrl`: `String` (URL obtenida de Dog CEO API).
-- **DAO (`AppointmentDao`):** Expone consultas reactivas (`LiveData`) para listar y observar por ID, además de operaciones `suspend` para insertar, actualizar y eliminar.
+- **View (`Fragment` / `MainActivity` con `@AndroidEntryPoint`):** Observa `LiveData` usando `viewLifecycleOwner` y delega las acciones al `ViewModel`. No accede directamente a Firebase ni a Retrofit.
+- **ViewModel (`@HiltViewModel`):** Recibe interfaces de repositorio por constructor, gestiona estado reactivo con `LiveData` y ejecuta tareas asíncronas en `viewModelScope.launch`.
+- **Repository (`AuthRepository` y `AppointmentRepository`):** Abstracciones vinculadas en `di/RepositoryModule.kt` hacia `FirebaseAuthRepository` y `FirestoreAppointmentRepository`.
 
-## 3. Cliente HTTP (Retrofit — Dog CEO API)
+## 2. Inyección de Dependencias (`di/`)
+- **`DogAppApplication` (`@HiltAndroidApp`):** Inicializa el grafo de dependencias de Hilt en toda la aplicación.
+- **`NetworkModule`:** Provee `HttpLoggingInterceptor`, `OkHttpClient`, `Retrofit` (`https://dog.ceo/api/`) y `DogApiService`.
+- **`FirebaseModule`:** Provee las instancias singleton de `FirebaseAuth` y `FirebaseFirestore`.
+- **`RepositoryModule`:** Vincula con `@Binds @Singleton` `AuthRepository -> FirebaseAuthRepository` y `AppointmentRepository -> FirestoreAppointmentRepository`.
+
+## 3. Firebase Authentication y Cloud Firestore
+- **Autenticación (`FirebaseAuthRepository`):** Expone `login(email, password)` y `register(email, password)` sobre `FirebaseAuth` usando `kotlinx-coroutines-play-services` (`.await()`).
+- **Base de datos (`FirestoreAppointmentRepository`):**
+  - Colección `appointments`: almacena documentos mapeados al modelo `Appointment` (`id`, `turnNumber`, `petName`, `breed`, `ownerName`, `phone`, `symptom`, `imageUrl`, `createdAt`).
+  - Colección `counters/appointments`: transacción atómica que incrementa `lastTurn` al crear una cita para asignar turnos secuenciales (`#1`, `#2`, `#3`, ...).
+  - Lectura en tiempo real en Home mediante `callbackFlow` con `addSnapshotListener` ordenado por `turnNumber`.
+
+## 4. Cliente HTTP (Retrofit — Dog CEO API)
 - **Base URL:** `https://dog.ceo/api/`
-- **Endpoints consumidos (`DogApiService`):**
-  - `GET breeds/list/all`: Obtiene el mapa de razas y subrazas para autocompletado.
-  - `GET breed/{breed}/images/random` y `GET breed/{breed}/{subBreed}/images/random`: Obtiene una imagen aleatoria de la raza seleccionada.
-  - `GET breeds/image/random`: Respaldo aleatorio si una raza no coincide exactamente.
+- **Endpoints (`DogApiService`):**
+  - `GET breeds/list/all`: Obtiene el listado completo de razas y subrazas para el `AutoCompleteTextView`.
+  - `GET breed/{breed}/images/random` y `GET breed/{breed}/{subBreed}/images/random`: Obtiene imagen aleatoria por raza/subraza.
+  - `GET breeds/image/random`: Fallback si la raza ingresada no coincide exactamente.
 
-## 4. Navegación (Navigation Component)
-- **Single Activity:** `MainActivity` (`AppCompatActivity`) aloja un `NavHostFragment` (`activity_main.xml`) conectado a `res/navigation/nav_graph.xml` y aplica los `WindowInsets` de las barras del sistema.
-- **Destino inicial:** `loginFragment`.
-- `HomeFragment` envía la entidad `AppointmentEntity` (`Serializable`) dentro de un `Bundle` bajo la clave `"appointment"` hacia `DetailAppointmentFragment`.
-- Los ViewModels están en `com.example.dogapp.viewmodel`. `NewAppointmentViewModel` expone `breeds` (`LiveData<List<String>>`), `isLoadingBreeds`, `isLoading` y `appointmentSaved` para desacoplar la UI de Retrofit y Room.
+## 5. Navegación (`nav_graph.xml`)
+- **Single Activity:** `MainActivity` aloja `NavHostFragment`, aplica `WindowInsetsCompat.Type.systemBars()` y adapta `statusBarColor` según el destino (`dog_splash_dark_blue` en Splash, `dog_dark_gray` en el resto).
+- **Destino inicial:** `splashFragment`.
 
 | Acción | Origen → Destino | Comportamiento de la pila |
 |---|---|---|
-| `action_loginFragment_to_homeFragment` | Login → Home | `popUpTo nav_graph` inclusive: el Login sale de la pila y "atrás" en Home cierra la app (HU 2.0, criterio 1). |
-| `action_homeFragment_to_newAppointmentFragment` | Home → Nueva Cita | Al guardar o con la flecha atrás: `findNavController().popBackStack()`. |
-| `action_homeFragment_to_detailAppointmentFragment` | Home → Detalle | Tras eliminar o con la flecha atrás: `popBackStack()`. |
-| `action_detailAppointmentFragment_to_editAppointmentFragment` | Detalle → Editar | Flecha atrás: `popBackStack()` (regresa al Detalle). |
-| `action_editAppointmentFragment_to_homeFragment` | Editar → Home | `popUpTo homeFragment` inclusive: limpia Detalle/Editar y deja una única instancia de Home. |
+| `action_splashFragment_to_loginFragment` | Splash → Login | `popUpTo splashFragment` inclusive: el botón atrás en Login cierra la app al escritorio. |
+| `action_loginFragment_to_homeFragment` | Login → Home | `popUpTo nav_graph` inclusive: el Login sale de la pila y atrás en Home sale al escritorio. |
+| `action_homeFragment_to_newAppointmentFragment` | Home → Nueva Cita | Tras guardar o volver: `popBackStack()`. |
+| `action_homeFragment_to_detailAppointmentFragment` | Home → Detalle | Pasa `"appointmentId"` y `"appointmentFirestore"` (`Appointment`). |
+| `action_detailAppointmentFragment_to_editAppointmentFragment` | Detalle → Editar | Pasa `"appointmentId"` y `"appointmentFirestore"`. |
+| `action_editAppointmentFragment_to_homeFragment` | Editar → Home | `popUpTo homeFragment` inclusive: limpia Detalle y Editar de la pila. |
 
-Los datos entre pantallas se envían con `Bundle`, como se vio en clase:
-
-```kotlin
-val bundle = Bundle()
-bundle.putSerializable("clave", appointment)
-findNavController().navigate(R.id.action_homeFragment_to_detailAppointmentFragment, bundle)
-
-val appointment = arguments?.getSerializable("clave") as AppointmentEntity
-```
+## 6. Pruebas Unitarias
+Las pruebas unitarias (`app/src/test/`) usan **JUnit 4**, **Mockito** (`mockito-kotlin`), `InstantTaskExecutorRule` y `MainDispatcherRule` (`UnconfinedTestDispatcher`) para validar de forma aislada los 5 `ViewModel` y la lógica de `FirestoreAppointmentRepository`.
