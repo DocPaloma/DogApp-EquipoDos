@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
 import dagger.hilt.android.AndroidEntryPoint
@@ -21,6 +22,8 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = ContextCompat.getColor(this, R.color.dog_dark_gray)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
+        val statusBarBackground = findViewById<android.view.View>(R.id.statusBarBackground)
+
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
         navHostFragment.navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -29,7 +32,9 @@ class MainActivity : AppCompatActivity() {
             } else {
                 R.color.dog_dark_gray
             }
-            window.statusBarColor = ContextCompat.getColor(this, statusBarColorRes)
+            val statusBarColor = ContextCompat.getColor(this, statusBarColorRes)
+            window.statusBarColor = statusBarColor
+            statusBarBackground.setBackgroundColor(statusBarColor)
         }
 
         val navHost = findViewById<android.view.View>(R.id.nav_host_fragment)
@@ -41,6 +46,7 @@ class MainActivity : AppCompatActivity() {
                 right = insets.right,
                 bottom = insets.bottom
             )
+            statusBarBackground.updateLayoutParams { height = insets.top }
             windowInsets
         }
     }
