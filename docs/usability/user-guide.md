@@ -1,7 +1,7 @@
 # Guía de Usabilidad — DogApp v2.0
 
 ## Flujo General de Pantallas
-1. **Ventana Splash (HU 0.1):** Al abrir la aplicación se muestra una pantalla azul oscuro sin barras de herramientas con el ícono animado y `"DogApp"` durante 5 segundos antes de pasar al Login.
+1. **Ventana Splash (HU 0.1):** Al abrir la aplicación se muestra una pantalla azul oscuro sin barras de herramientas con el ícono animado y `"DogApp"` durante 5 segundos antes de pasar al Login. Si la app se minimiza durante la espera, al volver la cuenta empieza de nuevo y luego pasa al Login.
 2. **Ventana Login y Registro (HU 1.0):** El usuario ingresa su **Email** (máximo 40 caracteres) y su **Password** numérico (máximo 6 dígitos). Ambos botones (**Login** y **Regístrate**) permanecen inactivos hasta llenar ambos campos. Si el usuario no existe o falla la validación se muestra `"Login incorrecto"` o `"Error en el registro"`; si es exitoso accede al Home. Presionar Atrás en Login cierra la app hacia el escritorio.
 3. **Home — Administrador de Citas (HU 2.0):** Muestra en tiempo real las citas almacenadas en Cloud Firestore con foto circular de la raza, nombre de la mascota, síntoma y turno (`#turnNumber`). El botón flotante rosado inferior derecho abre Nueva Cita; presionar Atrás cierra la app hacia el escritorio.
 4. **Nueva Cita (HU 3.0):** Solicita nombre de mascota (máx. 15 caracteres), raza (autocompletado desde 2 letras vía Dog CEO API), propietario (máx. 30 caracteres), teléfono numérico (máx. 10 dígitos) y síntoma. Si falta seleccionar un síntoma, muestra `"Selecciona un síntoma"`. Al guardar, almacena la cita con su imagen en Cloud Firestore y vuelve a Home.
