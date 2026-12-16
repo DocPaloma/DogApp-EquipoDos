@@ -12,7 +12,6 @@
     <color name="login_input_unfocused">#00000000</color>
     <color name="login_button_disabled">#66F05861</color>
     <color name="login_text_disabled">#80FFFFFF</color>
-    <color name="save_button_content_disabled">#66000000</color>
     <color name="dog_pink">#FFF05861</color>
     <color name="dog_dark_blue">#FF1A237E</color>
     <color name="gray_222">#222222</color>
