@@ -194,14 +194,14 @@
                 android:enabled="false"
                 android:text="@string/save_cita"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:textColor="@color/save_cita_button_content_color"
                 android:textStyle="bold"
                 app:backgroundTint="@color/dog_pink"
                 app:cornerRadius="24dp"
                 app:icon="@android:drawable/ic_menu_save"
                 app:iconGravity="textStart"
                 app:iconPadding="10dp"
-                app:iconTint="@color/white" />
+                app:iconTint="@color/save_cita_button_content_color" />
 
             <ProgressBar
                 android:id="@+id/progressBarSave"
