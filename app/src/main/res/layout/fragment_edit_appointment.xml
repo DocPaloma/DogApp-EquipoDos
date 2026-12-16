@@ -151,14 +151,14 @@
                 android:paddingBottom="12dp"
                 android:text="Editar Cita"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:textColor="@color/login_button_text_color"
                 android:textStyle="bold"
-                app:backgroundTint="@color/dog_pink"
+                app:backgroundTint="@color/login_button_bg_color"
                 app:cornerRadius="24dp"
                 app:icon="@android:drawable/ic_menu_edit"
                 app:iconGravity="textStart"
                 app:iconPadding="10dp"
-                app:iconTint="@color/white" />
+                app:iconTint="@color/login_button_text_color" />
 
             <ProgressBar
                 android:id="@+id/progressBarEdit"
