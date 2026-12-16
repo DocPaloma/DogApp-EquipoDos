@@ -99,6 +99,7 @@
         android:elevation="8dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:backgroundTint="@color/dog_pink"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@android:drawable/ic_input_add"
         app:tint="@android:color/white"
