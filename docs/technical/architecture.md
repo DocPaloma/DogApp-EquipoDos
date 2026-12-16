@@ -28,7 +28,7 @@ La aplicación sigue una arquitectura **Model-View-ViewModel (MVVM)** con capa *
   - `GET breeds/image/random`: Fallback si la raza ingresada no coincide exactamente.
 
 ## 5. Navegación (`nav_graph.xml`)
-- **Single Activity:** `MainActivity` aloja `NavHostFragment`, aplica `WindowInsetsCompat.Type.systemBars()` y adapta `statusBarColor` según el destino (`dog_splash_dark_blue` en Splash, `dog_dark_gray` en el resto).
+- **Single Activity:** `MainActivity` aloja `NavHostFragment`, aplica `WindowInsetsCompat.Type.systemBars()` y adapta el color de la barra de estado según el destino (`dog_splash_dark_blue` en Splash, `dog_dark_gray` en el resto) con `statusBarColor` y, desde Android 15, con la vista `statusBarBackground`.
 - **Destino inicial:** `splashFragment`.
 
 | Acción | Origen → Destino | Comportamiento de la pila |
